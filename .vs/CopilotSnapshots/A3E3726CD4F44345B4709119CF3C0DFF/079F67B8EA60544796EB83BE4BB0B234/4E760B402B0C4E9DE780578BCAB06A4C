@@ -1,0 +1,8 @@
+﻿using Domain;
+
+namespace ApplicationLayer.Interfaces;
+
+public interface IUpdate
+{
+    Task Update(PeopleEntity people);
+}

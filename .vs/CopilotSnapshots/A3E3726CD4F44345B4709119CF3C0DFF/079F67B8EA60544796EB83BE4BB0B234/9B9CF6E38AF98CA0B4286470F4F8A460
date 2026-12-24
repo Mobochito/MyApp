@@ -1,0 +1,8 @@
+﻿using Domain;
+
+namespace ApplicationLayer.interface;
+
+public interface IAdd
+{
+    Task Add(PeopleEntity people);
+}

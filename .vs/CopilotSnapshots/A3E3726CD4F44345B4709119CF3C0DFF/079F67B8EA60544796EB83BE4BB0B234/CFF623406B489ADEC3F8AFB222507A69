@@ -1,0 +1,6 @@
+﻿namespace ApplicationLayer.interface;
+
+public interface IDelete
+{
+    Task Delete(Guid id);
+}

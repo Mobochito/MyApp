@@ -1,0 +1,9 @@
+﻿using Domain;
+
+namespace ApplicationLayer.interface;
+
+public interface IGet
+{
+    Task<IEnumerable<PeopleEntity>> Get();
+    Task<PeopleEntity?> GetById(Guid id);
+}

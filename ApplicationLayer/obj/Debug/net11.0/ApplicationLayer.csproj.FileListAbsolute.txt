@@ -1,0 +1,15 @@
+C:\Users\IRIS POVEDA\source\repos\MyApp\ApplicationLayer\obj\Debug\net11.0\ApplicationLayer.csproj.AssemblyReference.cache
+C:\Users\IRIS POVEDA\source\repos\MyApp\ApplicationLayer\obj\Debug\net11.0\ApplicationLayer.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\IRIS POVEDA\source\repos\MyApp\ApplicationLayer\obj\Debug\net11.0\ApplicationLayer.AssemblyInfoInputs.cache
+C:\Users\IRIS POVEDA\source\repos\MyApp\ApplicationLayer\obj\Debug\net11.0\ApplicationLayer.AssemblyInfo.cs
+C:\Users\IRIS POVEDA\source\repos\MyApp\ApplicationLayer\obj\Debug\net11.0\ApplicationLayer.csproj.CoreCompileInputs.cache
+C:\Users\IRIS POVEDA\source\repos\MyApp\ApplicationLayer\bin\Debug\net11.0\ApplicationLayer.deps.json
+C:\Users\IRIS POVEDA\source\repos\MyApp\ApplicationLayer\bin\Debug\net11.0\ApplicationLayer.dll
+C:\Users\IRIS POVEDA\source\repos\MyApp\ApplicationLayer\bin\Debug\net11.0\ApplicationLayer.pdb
+C:\Users\IRIS POVEDA\source\repos\MyApp\ApplicationLayer\bin\Debug\net11.0\Domain.dll
+C:\Users\IRIS POVEDA\source\repos\MyApp\ApplicationLayer\bin\Debug\net11.0\Domain.pdb
+C:\Users\IRIS POVEDA\source\repos\MyApp\ApplicationLayer\obj\Debug\net11.0\Applicat.033E422A.Up2Date
+C:\Users\IRIS POVEDA\source\repos\MyApp\ApplicationLayer\obj\Debug\net11.0\ApplicationLayer.dll
+C:\Users\IRIS POVEDA\source\repos\MyApp\ApplicationLayer\obj\Debug\net11.0\refint\ApplicationLayer.dll
+C:\Users\IRIS POVEDA\source\repos\MyApp\ApplicationLayer\obj\Debug\net11.0\ApplicationLayer.pdb
+C:\Users\IRIS POVEDA\source\repos\MyApp\ApplicationLayer\obj\Debug\net11.0\ref\ApplicationLayer.dll

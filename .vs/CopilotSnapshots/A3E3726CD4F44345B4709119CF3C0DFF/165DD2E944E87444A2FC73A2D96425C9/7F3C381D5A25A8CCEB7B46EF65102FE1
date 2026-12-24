@@ -1,0 +1,26 @@
+﻿using ApplicationLayer.UseCases;
+
+namespace MyApp
+{
+    public partial class Form1 : Form
+    {
+        private readonly AddPeopleUseCase _addPeopleUseCase;
+        private readonly UpdatePeopleUseCase _updatePeopleUseCase;
+        private readonly DeletePeopleUseCase _deletePeopleUseCase;
+        private readonly GetPeopleUseCase _getPeopleUseCase;
+
+        public Form1(
+            AddPeopleUseCase addPeopleUseCase,
+            UpdatePeopleUseCase updatePeopleUseCase,
+            DeletePeopleUseCase deletePeopleUseCase,
+            GetPeopleUseCase getPeopleUseCase)
+        {
+            _addPeopleUseCase = addPeopleUseCase;
+            _updatePeopleUseCase = updatePeopleUseCase;
+            _deletePeopleUseCase = deletePeopleUseCase;
+            _getPeopleUseCase = getPeopleUseCase;
+
+            InitializeComponent();
+        }
+    }
+}

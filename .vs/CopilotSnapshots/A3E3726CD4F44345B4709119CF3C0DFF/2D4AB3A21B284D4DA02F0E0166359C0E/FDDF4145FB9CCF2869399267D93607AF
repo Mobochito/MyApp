@@ -1,0 +1,230 @@
+﻿using ApplicationLayer.UseCases;
+using Domain;
+
+namespace MyApp
+{
+    public partial class Form1 : Form
+    {
+        private readonly AddPeopleUseCase _addPeopleUseCase;
+        private readonly UpdatePeopleUseCase _updatePeopleUseCase;
+        private readonly DeletePeopleUseCase _deletePeopleUseCase;
+        private readonly GetPeopleUseCase _getPeopleUseCase;
+        private readonly DataGridView _peopleGrid = new();
+        private readonly TextBox _nameTextBox = new();
+        private readonly DateTimePicker _birthdatePicker = new();
+        private readonly Button _addButton = new();
+        private readonly Button _updateButton = new();
+        private readonly Button _deleteButton = new();
+        private readonly Button _refreshButton = new();
+        private PeopleEntity? _selectedPerson;
+
+        public Form1(
+            AddPeopleUseCase addPeopleUseCase,
+            UpdatePeopleUseCase updatePeopleUseCase,
+            DeletePeopleUseCase deletePeopleUseCase,
+            GetPeopleUseCase getPeopleUseCase)
+        {
+            _addPeopleUseCase = addPeopleUseCase;
+            _updatePeopleUseCase = updatePeopleUseCase;
+            _deletePeopleUseCase = deletePeopleUseCase;
+            _getPeopleUseCase = getPeopleUseCase;
+
+            InitializeComponent();
+            InitializeCrudForm();
+        }
+
+        private void InitializeCrudForm()
+        {
+            Text = "Administración de personas";
+            ClientSize = new Size(900, 600);
+            StartPosition = FormStartPosition.CenterScreen;
+
+            _nameTextBox.Width = 240;
+            _birthdatePicker.Width = 180;
+            _birthdatePicker.Format = DateTimePickerFormat.Short;
+            _birthdatePicker.MaxDate = DateTime.Today;
+
+            ConfigureButton(_addButton, "Agregar");
+            ConfigureButton(_updateButton, "Actualizar");
+            ConfigureButton(_deleteButton, "Eliminar");
+            ConfigureButton(_refreshButton, "Recargar");
+            _updateButton.Enabled = false;
+            _deleteButton.Enabled = false;
+
+            _peopleGrid.Dock = DockStyle.Fill;
+            _peopleGrid.ReadOnly = true;
+            _peopleGrid.AllowUserToAddRows = false;
+            _peopleGrid.AllowUserToDeleteRows = false;
+            _peopleGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            _peopleGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            _peopleGrid.MultiSelect = false;
+            _peopleGrid.SelectionChanged += PeopleGridSelectionChanged;
+
+            var inputs = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                Padding = new Padding(10),
+                ColumnCount = 2,
+                RowCount = 3
+            };
+            inputs.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
+            inputs.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            inputs.Controls.Add(new Label { Text = "Nombre:", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
+            inputs.Controls.Add(_nameTextBox, 1, 0);
+            inputs.Controls.Add(new Label { Text = "Fecha de nacimiento:", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
+            inputs.Controls.Add(_birthdatePicker, 1, 1);
+
+            var buttons = new FlowLayoutPanel
+            {
+                AutoSize = true,
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.LeftToRight
+            };
+            buttons.Controls.AddRange([_addButton, _updateButton, _deleteButton, _refreshButton]);
+            inputs.Controls.Add(buttons, 0, 2);
+            inputs.SetColumnSpan(buttons, 2);
+
+            _addButton.Click += AddPersonClicked;
+            _updateButton.Click += UpdatePersonClicked;
+            _deleteButton.Click += DeletePersonClicked;
+            _refreshButton.Click += RefreshPeopleClicked;
+
+            Controls.Add(_peopleGrid);
+            Controls.Add(inputs);
+        }
+
+        private static void ConfigureButton(Button button, string text)
+        {
+            button.Text = text;
+            button.AutoSize = true;
+            button.MinimumSize = new Size(90, 32);
+        }
+
+        private async void Form1_Load(object sender, EventArgs e)
+        {
+            await LoadPeopleAsync();
+        }
+
+        private async void AddPersonClicked(object? sender, EventArgs e)
+        {
+            try
+            {
+                var person = new PeopleEntity(_nameTextBox.Text, _birthdatePicker.Value.Date);
+                await _addPeopleUseCase.Add(person);
+                await LoadPeopleAsync();
+                ClearForm();
+            }
+            catch (Exception exception)
+            {
+                ShowError(exception);
+            }
+        }
+
+        private async void UpdatePersonClicked(object? sender, EventArgs e)
+        {
+            if (_selectedPerson is null)
+            {
+                return;
+            }
+
+            try
+            {
+                var updatedPerson = PeopleEntity.Rehydrate(
+                    _selectedPerson.Id,
+                    _nameTextBox.Text,
+                    _birthdatePicker.Value.Date);
+                await _updatePeopleUseCase.Update(updatedPerson);
+                await LoadPeopleAsync();
+                ClearForm();
+            }
+            catch (Exception exception)
+            {
+                ShowError(exception);
+            }
+        }
+
+        private async void DeletePersonClicked(object? sender, EventArgs e)
+        {
+            if (_selectedPerson is null)
+            {
+                return;
+            }
+
+            var result = MessageBox.Show(
+                $"¿Deseas eliminar a {_selectedPerson.Name}?",
+                "Confirmar eliminación",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+            if (result != DialogResult.Yes)
+            {
+                return;
+            }
+
+            try
+            {
+                await _deletePeopleUseCase.Delete(_selectedPerson.Id);
+                await LoadPeopleAsync();
+                ClearForm();
+            }
+            catch (Exception exception)
+            {
+                ShowError(exception);
+            }
+        }
+
+        private async void RefreshPeopleClicked(object? sender, EventArgs e)
+        {
+            await LoadPeopleAsync();
+        }
+
+        private async Task LoadPeopleAsync()
+        {
+            try
+            {
+                var people = await _getPeopleUseCase.Get();
+                _peopleGrid.DataSource = people.ToList();
+                ClearForm();
+            }
+            catch (Exception exception)
+            {
+                ShowError(exception);
+            }
+        }
+
+        private void PeopleGridSelectionChanged(object? sender, EventArgs e)
+        {
+            _selectedPerson = _peopleGrid.SelectedRows.Count > 0
+                ? _peopleGrid.SelectedRows[0].DataBoundItem as PeopleEntity
+                : null;
+
+            _updateButton.Enabled = _selectedPerson is not null;
+            _deleteButton.Enabled = _selectedPerson is not null;
+
+            if (_selectedPerson is not null)
+            {
+                _nameTextBox.Text = _selectedPerson.Name;
+                _birthdatePicker.Value = _selectedPerson.Birthdate.Date;
+            }
+        }
+
+        private void ClearForm()
+        {
+            _peopleGrid.ClearSelection();
+            _selectedPerson = null;
+            _nameTextBox.Clear();
+            _birthdatePicker.Value = DateTime.Today;
+            _updateButton.Enabled = false;
+            _deleteButton.Enabled = false;
+        }
+
+        private void ShowError(Exception exception)
+        {
+            MessageBox.Show(
+                exception.Message,
+                "Error",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
+    }
+}
